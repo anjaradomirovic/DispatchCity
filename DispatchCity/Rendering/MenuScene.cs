@@ -77,7 +77,7 @@ public class MenuScene : IDisposable
         _background.SetFloat("uTrackY", trackY);
         _background.SetFloat("uTrackHalfHeight", TrackHalfHeight);
 
-        // Letvice klize ulevo istom brzinom kao figure (brzina je u visinama ekrana, letvice u sirinama).
+        // letvice
         _background.SetFloat("uTrackScroll", time * FigureSpeed * SlatsPerHeight);
         _background.SetFloat("uCloudDrift", time * CloudSpeed);
         _background.SetVector3("uSkyTop", Palette.MenuSkyTop);
@@ -91,13 +91,12 @@ public class MenuScene : IDisposable
         _backgroundQuad.Draw();
     }
 
-    // Figure stoje na traci i klize s desna na levo. Kad izadju levo, vracaju se desno (petlja).
+    
     private void DrawFigures(int width, int height, float time)
     {
         GL.Enable(EnableCap.Blend);
         GL.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
 
-        // Koordinate su pikseli, Y ide nadole: isto kao u mapi, pa se slike ne obrcu.
         Matrix4x4 projection = Matrix4x4.CreateOrthographicOffCenter(0f, width, height, 0f, 0f, 1f);
         _sprite.Use();
         _sprite.SetMatrix("uViewProj", projection);
@@ -107,7 +106,6 @@ public class MenuScene : IDisposable
         float spacing = FigureSpacing * height;
         float trackTop = (1f - (Horizon - TrackBelowHorizon + TrackHalfHeight)) * height;
 
-        // Traka je dovoljno duga da stane ceo ekran plus po jedna figura sa obe strane.
         int count = (int)MathF.Ceiling((width + 2f * size) / spacing) + 1;
         float loopLength = count * spacing;
         float offset = time * FigureSpeed * height;
@@ -117,7 +115,7 @@ public class MenuScene : IDisposable
             float travelled = (i * spacing + offset) % loopLength;
             float x = width + size - travelled;
 
-            // Ljuljanje i poskakivanje (sinus), svaka figura krece u drugoj fazi.
+            // ljuljanje i poskakivanje 
             float phase = time * BobFrequency + i * 1.7f;
             float angle = MathF.Sin(phase) * TiltAmount;
             float lift = MathF.Abs(MathF.Sin(phase)) * size * BobAmount;

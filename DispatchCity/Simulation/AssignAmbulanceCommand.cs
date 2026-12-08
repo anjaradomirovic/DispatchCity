@@ -11,7 +11,6 @@ public class AssignAmbulanceCommand : ICommand
         Call = call;
     }
 
-    // Vozilo mora biti slobodno, a poziv još bez vozila.
     public bool CanExecute()
     {
         return Ambulance.IsAvailable && Call.Status == CallStatus.Waiting;

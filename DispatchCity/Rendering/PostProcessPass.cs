@@ -3,8 +3,7 @@ using OpenTK.Graphics.OpenGL4;
 
 namespace DispatchCity.Rendering;
 
-// Završni prolaz: kadar iz FBO-a se crta preko celog pravougaonika mape, a fragment shader
-// primenjuje efekte (sivo pri pauzi, crvena vinjeta, sjaj). CPU šalje samo nekoliko brojeva.
+// sivo pri pauzi, crvena vinejta i sjaj pri spasenju 
 public class PostProcessPass : IDisposable
 {
     private readonly SceneBuffer _scene;
@@ -24,14 +23,12 @@ public class PostProcessPass : IDisposable
         _scene.Resize(width, height);
     }
 
-    // Sve što se nacrta posle ovoga ide u teksturu.
     public void Begin()
     {
         _scene.Bind();
         GL.Clear(ClearBufferMask.ColorBufferBit);
     }
 
-    // Vraća se na pravi ekran i crta obrađenu sliku.
     public void End(Camera2D camera, PostEffects effects)
     {
         _scene.Unbind();
@@ -47,9 +44,9 @@ public class PostProcessPass : IDisposable
         _shader.SetFloat("uVignette", effects.Vignette);
         _shader.SetVector3("uVignetteColor", Palette.VignetteRed);
         _shader.SetFloat("uGlow", effects.Glow);
-        _shader.SetVector3("uGlowColor", Palette.GlowWarm);
+        _shader.SetFloat("uGlowProgress", effects.GlowProgress);
+        _shader.SetVector3("uGlowColor", Palette.GlowRed);
 
-        // Mesto sjaja iz sveta u koordinate teksture (0 do 1): ista matrica kao za ulice.
         Matrix4x4 viewProjection = camera.ViewProjection;
         Vector4 center = Vector4.Transform(new Vector4(effects.GlowPosition, 0f, 1f), viewProjection);
         Vector4 edge = Vector4.Transform(

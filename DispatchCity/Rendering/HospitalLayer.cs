@@ -14,7 +14,7 @@ public class HospitalLayer : InstancedCircleLayer
         get { return false; }
     }
 
-    // Koral prsten sa belom ispunom. Kasnija instanca se crta preko ranije.
+    // prsten sa belom ispunom
     protected override void Collect(GameWorld world, List<CircleInstance> into)
     {
         WorldMetrics metrics = world.Config.Metrics;

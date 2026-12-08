@@ -3,23 +3,17 @@ using DispatchCity.Simulation;
 
 namespace DispatchCity.Rendering;
 
-// CPU strana završne obrade: pamti koliko je koji efekat jak (0 do 1) i kako slabi.
-// Čuje događaje igre (Observer), a GPU (PostProcessPass) samo čita ove brojeve.
-// Efekti teku u pravom vremenu, pa rade i kad je igra pauzirana.
+
 public class PostEffects : IDisposable
 {
-    // Koliko traje prelaz u sivo i nazad (sekunde).
     private const float GrayFadeSeconds = 0.4f;
 
-    // Koliko traje crvena vinjeta posle izgubljenog pacijenta i sjaj posle spasenog (sekunde).
-    private const float VignetteFadeSeconds = 1.2f;
+    private const float VignetteFadeSeconds = 1.4f;
     private const float GlowFadeSeconds = 1.0f;
 
-    // Vinjeta koja ostaje na kraju nivoa ako je izgubljeno više nego spaseno.
     private const float DefeatVignette = 0.6f;
 
-    // Poluprečnik sjaja u jedinicama mere.
-    private const float GlowRadiusInUnits = 3f;
+    private const float GlowRadiusInUnits = 4f;
 
     private readonly GameWorld _world;
     private float _vignetteImpulse;
@@ -27,6 +21,10 @@ public class PostEffects : IDisposable
     public float Gray { get; private set; }
     public float Vignette { get; private set; }
     public float Glow { get; private set; }
+    public float GlowProgress
+    {
+        get { return 1f - Glow; }
+    }
     public Vector2 GlowPosition { get; private set; }
     public float GlowRadius { get; }
 
@@ -43,7 +41,7 @@ public class PostEffects : IDisposable
         _vignetteImpulse = 1f;
     }
 
-    // Sjaj se pali kod bolnice, jer je tu pacijent spasen.
+    // Sjaj se pali kod bolnice, jer je tu pacijent spasen
     private void OnPatientSaved(EmergencyCall call)
     {
         Glow = 1f;

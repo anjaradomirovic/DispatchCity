@@ -7,12 +7,10 @@ using System.Numerics;
 
 namespace DispatchCity.Simulation;
 
-// Vozilo ne pamti slobodne x, y koordinate, nego (ulica, pređeni put na njoj).
-// Zbog toga se kasnije lako dodaje zabrana preklapanja vozila.
-// Šta vozilo radi određuje njegovo stanje (State obrazac, vidi States/).
+// vozilo zna - na kojoj je ulici, predjeni put na njoj
+// ono sto radi -> stanje (Idle, EnRoute, Attending, Returning)
 public class Ambulance
 {
-    // Koliko puta je simulacija brža od "stvarnog" vremena prolaska grane.
     private const float SimulationSpeed = 4f;
 
     private readonly IPathfinder _pathfinder;
@@ -25,15 +23,14 @@ public class Ambulance
     public Hospital Hospital { get; }
     public GameConfig Config { get; }
 
-    // Čvor u kome je vozilo poslednji put bilo (ili je krenulo).
+    // cvor pocetka ulice ili onaj na koji je stigao
     public Node CurrentNode { get; private set; }
 
     public IAmbulanceState State { get; private set; }
 
-    // Poziv koji vozilo trenutno opslužuje (null kad je slobodno).
+    // null kad je slobodno
     public EmergencyCall? Call { get; private set; }
 
-    // Javlja svetu da je poziv završen (pacijent zbrinut ili isporučen).
     public event Action<EmergencyCall>? CallCompleted;
 
     public bool IsAvailable
@@ -41,13 +38,11 @@ public class Ambulance
         get { return State is IdleState; }
     }
 
-    // Vozilo je stiglo na kraj trenutne putanje.
     public bool HasArrived
     {
         get { return _pathIndex >= _path.Count; }
     }
 
-    // Za koliko sekundi (pri brzini igre 1x) vozilo stiže do kraja putanje. Panel to prikazuje kao dolazak.
     public float RemainingSeconds
     {
         get
@@ -67,7 +62,7 @@ public class Ambulance
         }
     }
 
-    // Koliko je puta već prešlo (0 do 1), kao razmer ukupnog vremena putovanja.
+    // od 0 do 1, kad stigne 1
     public float TripProgress
     {
         get
@@ -80,13 +75,12 @@ public class Ambulance
         }
     }
 
-    // Ulica kojom vozilo trenutno vozi (null kad je stiglo na kraj putanje).
     public Edge? CurrentEdge
     {
         get { return HasArrived ? null : _path[_pathIndex]; }
     }
 
-    // Tačka na mapi, računa se iz ulice i pređenog puta.
+    
     public Vector2 Position
     {
         get
@@ -98,7 +92,9 @@ public class Ambulance
 
             Edge edge = _path[_pathIndex];
             float t = _distanceOnEdge / edge.Length;
+            // lerp - linearna interpolacija 
             return Vector2.Lerp(edge.From.Position, edge.To.Position, t);
+            
         }
     }
 
@@ -112,7 +108,7 @@ public class Ambulance
     }
     private float _lastHeading;
 
-    // Ugao pravca vožnje u radijanima (atan2 pravca ulice). Kad stoji, pamti poslednji.
+    // ugao pravca po radijanima, atan2
     public float Heading
     {
         get
@@ -132,7 +128,7 @@ public class Ambulance
         state.Enter(this);
     }
 
-    // Vozilo preuzima poziv i kreće ka njemu.
+    // krece ka pozivu
     public void Assign(EmergencyCall call)
     {
         Call = call;
@@ -140,7 +136,7 @@ public class Ambulance
         ChangeState(new EnRouteState());
     }
 
-    // Poziv je prestao da važi (npr. pacijent je izgubljen dok je vozilo bilo na putu).
+    // mrtav -> brise poziv
     public void Abort()
     {
         Call = null;
@@ -157,7 +153,7 @@ public class Ambulance
         }
     }
 
-    // Traži najbrži put (strategija koju svet zada) i kreće njime. Vraća false ako puta nema.
+   
     public bool DriveTo(Node target)
     {
         IReadOnlyList<Edge>? path = _pathfinder.FindPath(CurrentNode, target);
@@ -175,7 +171,6 @@ public class Ambulance
         return true;
     }
 
-    // Ostatak puta prolazi kroz zatvorenu ulicu.
     private bool IsPathBlocked()
     {
         for (int i = _pathIndex; i < _path.Count; i++)
@@ -188,7 +183,6 @@ public class Ambulance
         return false;
     }
 
-    // Traži novi put od trenutnog čvora do istog cilja. Ako ga nema, vozilo čeka.
     private bool Replan()
     {
         if (_target == null)
@@ -210,12 +204,11 @@ public class Ambulance
 
         while (!HasArrived && timeLeft > 0f)
         {
-            // Na čvoru (pre kretanja ulicom) proveri da put nije presečen zatvorenom ulicom.
             if (_distanceOnEdge == 0f && IsPathBlocked())
             {
                 if (!Replan())
                 {
-                    return;   // nema obilaska, čeka da se ulica otvori
+                    return;   
                 }
                 continue;
             }
@@ -223,19 +216,16 @@ public class Ambulance
             Edge edge = _path[_pathIndex];
             float travelTime = edge.TravelTime;
 
-            // Zatvorena ulica: za sada samo čekamo. Preusmeravanje dolazi u kasnijem koraku.
             if (float.IsPositiveInfinity(travelTime))
             {
                 return;
             }
 
-            // Brzina na ovoj ulici (uključuje gužvu), a vreme do kraja ulice iz nje.
             float speed = edge.Length / travelTime;
             float timeToEnd = (edge.Length - _distanceOnEdge) / speed;
 
             if (timeLeft >= timeToEnd)
             {
-                // Stiglo do kraja ulice, ostatak vremena ide na sledeću.
                 timeLeft -= timeToEnd;
                 CurrentNode = edge.To;
                 _pathIndex++;

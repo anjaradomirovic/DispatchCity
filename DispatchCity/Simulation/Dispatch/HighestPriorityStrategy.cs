@@ -2,9 +2,7 @@
 
 namespace DispatchCity.Simulation.Dispatch;
 
-// "Najvisi prioritet prvo": prvo se opsluzuju najhitniji pozivi (visok, pa srednji, pa nizak),
-// a medju jednakima onaj cijem je pacijentu zdravlje najnize. Slobodno vozilo koje je
-// najbrze do poziva ide na njega, pa visok prioritet ne ceka iza lakih slucajeva.
+// najvisi prioritet provo, ako su jednaki nize zdravlje
 public class HighestPriorityStrategy : OrderedDispatchStrategy
 {
     public HighestPriorityStrategy(IPathfinder pathfinder) : base(pathfinder)

@@ -1,12 +1,10 @@
 ﻿namespace DispatchCity.Rendering;
 
-// GLSL kod programa koji se izvršavaju na grafičkoj kartici.
 public static class ShaderSources
 {
-    // Shader za ulice. Geometrija je statična, a ono što se menja (toplotna mapa i gužva)
-    // GPU čita iz dve male teksture: vrelina po raskrsnici i gužva po ulici.
-    // Svaki vrh zna samo "svoju" raskrsnicu (aNode) i "svoju" ulicu (aEdge), a vrednosti
-    // se očitavaju (texelFetch) i interpoliše ih GPU duž ulice. -1 znači "ne učestvuje".
+    // Shader za ulice
+    // geoetrija je staticna
+    // dinamicna toplotna mapa i guzva
     public const string FlatVertex =
         "#version 330 core\n" +
         "layout(location = 0) in vec2 aPos;\n" +
@@ -27,9 +25,7 @@ public static class ShaderSources
         "    vCongestion = aEdge >= 0.0 ? texelFetch(uCongestionTex, int(aEdge + 0.5), 0).r : 0.0;\n" +
         "}\n";
 
-    // Boju za svaki piksel određuje ovaj shader: osnovna boja ulice, ili (kad je uključena)
-    // gužva koja je boji ka bledožutoj i narandžastoj, ili toplotna mapa (rampa od tri boje).
-    // Boje rampi šalje CPU kao uniforme, a mešanje radi GPU.
+    
     public const string RoadFragment =
         "#version 330 core\n" +
         "in vec3 vColor;\n" +
@@ -65,8 +61,8 @@ public static class ShaderSources
         "    FragColor = vec4(color, 1.0);\n" +
         "}\n";
 
-    // Instanciranje: jedan mali krug (aCorner) se crta mnogo puta u jednom pozivu.
-    // Svaka instanca ima svoj centar, poluprečnik i boju, pa GPU sam pomera i skalira krug.
+    // Instanciranje
+    // Svaka instanca ima svoj centar, poluprečnik i boju
     public const string InstancedVertex =
         "#version 330 core\n" +
         "layout(location = 0) in vec2 aCorner;\n" +

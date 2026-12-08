@@ -3,8 +3,6 @@ using ImGuiNET;
 
 namespace DispatchCity.UI;
 
-// Uvodni ekran: naslov i dugme START GAME na bordo podlozi. Razmaci i velicine su razmeri
-// velicine slova, pa se skaliraju sa prozorom. Vraca true kad igrac klikne dugme.
 public class MenuPanel
 {
     private const string Title = "DISPATCH CITY";
@@ -43,7 +41,6 @@ public class MenuPanel
             float platePad = font * PlatePadding;
             var plateSize = new System.Numerics.Vector2(buttonSize.X + 2f * platePad, buttonSize.Y + 2f * platePad);
 
-            // Podloga je tacno na sredini ekrana (gde se spajaju nebo i trava).
             var plateMin = new System.Numerics.Vector2((width - plateSize.X) / 2f, (height - plateSize.Y) / 2f);
             var plateMax = plateMin + plateSize;
 
@@ -66,14 +63,13 @@ public class MenuPanel
         return clicked;
     }
 
-    // Naslov iznad podloge, centriran. Crta se direktno u draw listu, vecim slovima.
+    
     private static void DrawTitle(ImDrawListPtr draw, float width, float plateTop, float font)
     {
         float titleSize = ImGui.GetFontSize() / ButtonFontScale * TitleFontScale;
         System.Numerics.Vector2 size = ImGui.CalcTextSize(Title) * (TitleFontScale / ButtonFontScale);
         var position = new System.Numerics.Vector2((width - size.X) / 2f, plateTop - size.Y - font * TitleGap);
 
-        // Senka ispod, pa naslov, da se cita i preko neba i preko oblaka.
         float shadow = titleSize * 0.05f;
         draw.AddText(ImGui.GetFont(), titleSize, position + new System.Numerics.Vector2(shadow, shadow),
             ColorOf(Palette.MenuPlate), Title);

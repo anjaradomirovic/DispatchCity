@@ -11,7 +11,7 @@ using OpenTK.Windowing.Common;
 using OpenTK.Windowing.Desktop;
 
 // Test generatora: dotnet run -- --verify 1000
-// Pravi grad za svaki seed i proverava da prolazi sve provere (jaka povezanost, bez preseka).
+// Pravi grad za svaki seed i proverava da prolazi sve provere (jaka povezanost, bez preseka)
 if (args.Length > 0 && args[0] == "--verify")
 {
     int total = args.Length > 1 ? int.Parse(args[1]) : 1000;
@@ -66,7 +66,7 @@ var world = new GameWorld(config, graph, hospital, pathfinder);
 world.AddAmbulance();
 world.AddAmbulance();
 
-// Strategije koje igrač bira u panelu. Igra počinje automatski, a "Rucno" gasi strategiju.
+// Strategije koje igrac bira u panelu. Igra pocinje automatski, a "Rucno" gasi strategiju.
 var nearest = new NearestAmbulanceStrategy(pathfinder);
 world.AddStrategy(nearest);
 world.AddStrategy(new HighestPriorityStrategy(pathfinder));

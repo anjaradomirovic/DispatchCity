@@ -13,18 +13,19 @@ public class UnionFind
         }
     }
 
-    // Vraća "predstavnika" grupe kojoj element pripada.
+    // vraca predstavnika grupe u kojoj je x
     public int Find(int x)
     {
         while (_parent[x] != x)
         {
-            _parent[x] = _parent[_parent[x]];   // skraćuje put, ubrzava sledeće pozive
+            _parent[x] = _parent[_parent[x]];  
             x = _parent[x];
         }
         return x;
     }
 
-    // Spaja dve grupe. Vraća false ako su već bile ista grupa.
+    // Spaja dve grupe
+    // false ako su u istoj grupi vec
     public bool Union(int a, int b)
     {
         int rootA = Find(a);

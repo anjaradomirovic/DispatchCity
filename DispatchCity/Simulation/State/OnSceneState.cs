@@ -2,8 +2,7 @@
 
 namespace DispatchCity.Simulation.States;
 
-// Vozilo je na licu mesta. Pacijent više ne gubi zdravlje.
-// Laka povreda: kratko zadržavanje pa povratak. Teška: utovar pa prevoz u bolnicu.
+// stopira curenje zdravlja
 public class OnSceneState : IAmbulanceState
 {
     private float _remainingSeconds;

@@ -7,8 +7,8 @@ using OpenTK.Windowing.GraphicsLibraryFramework;
 
 namespace DispatchCity;
 
-// Prozor: spaja unos, CPU (GameWorld) i GPU (Renderer + panel). Sama ne crta i ne računa pravila igre.
-// Prozor je podeljen na mapu (levo) i kontrolni panel (desno, širina je razmer prozora).
+// Prozor : CPU (GameWorld) i GPU (Renderer + panel)
+// Prozor : mapa (levo) i kontrolni panel (desno)
 public class Game : GameWindow
 {
     private readonly GameWorld _world;
@@ -17,7 +17,7 @@ public class Game : GameWindow
     private ImGuiController? _imgui;
     private int _referenceHeight;
 
-    // Uvodni ekran se prikazuje dok igrac ne klikne START GAME; svet do tada miruje.
+    // menu panel do START GAME
     private readonly MenuScene _menu = new MenuScene();
     private readonly MenuPanel _menuPanel = new MenuPanel();
     private bool _inMenu = true;
@@ -44,14 +44,12 @@ public class Game : GameWindow
         _menu.Initialize();
         _imgui = new ImGuiController(ClientSize.X, ClientSize.Y);
 
-        // Početna visina prozora je mera: panel je veći onoliko koliko je prozor veći od nje.
         _referenceHeight = ClientSize.Y;
         ApplyUiScale();
     }
 
     private void ApplyUiScale()
     {
-        // Minimizovan prozor ima visinu 0, pa se tada skala ne menja.
         if (_imgui == null || _referenceHeight <= 0 || ClientSize.Y <= 0)
         {
             return;
@@ -62,7 +60,7 @@ public class Game : GameWindow
         UiTheme.Apply(scale);
     }
 
-    // CPU: logika igre.
+    // CPU
     protected override void OnUpdateFrame(FrameEventArgs e)
     {
         base.OnUpdateFrame(e);
@@ -75,10 +73,12 @@ public class Game : GameWindow
         _world.Update((float)e.Time);
     }
 
-    // GPU: prvo mapa, pa panel preko nje.
+    // GPU - mapa pa panel
     protected override void OnRenderFrame(FrameEventArgs e)
     {
         base.OnRenderFrame(e);
+
+        RealTime.BeginFrame(); // obezbedjuje dt
 
         if (_inMenu)
         {
@@ -99,7 +99,7 @@ public class Game : GameWindow
         SwapBuffers();
     }
 
-    // Uvodni ekran preko celog prozora; klik na dugme pokrece igru.
+    // dugme pokrece igru
     private void RenderMenu(FrameEventArgs e)
     {
         _menu.Render(ClientSize.X, ClientSize.Y);
@@ -125,12 +125,12 @@ public class Game : GameWindow
         ApplyUiScale();
     }
 
-    // Space pauzira i nastavlja igru.
+   
     protected override void OnKeyDown(KeyboardKeyEventArgs e)
     {
         base.OnKeyDown(e);
 
-        if (_inMenu)
+        if (_inMenu) // u main-u
         {
             if (e.Key == Keys.Enter || e.Key == Keys.Space)
             {
@@ -142,7 +142,7 @@ public class Game : GameWindow
             }
             return;
         }
-
+        // u igri
         switch (e.Key)
         {
             case Keys.Space:
@@ -175,7 +175,7 @@ public class Game : GameWindow
         }
     }
 
-    // Prevlačenje levim tasterom pomera kameru (ne i kad je miš iznad panela).
+    //mouse na drzanje klika
     protected override void OnMouseMove(MouseMoveEventArgs e)
     {
         base.OnMouseMove(e);
@@ -186,7 +186,7 @@ public class Game : GameWindow
         }
     }
 
-    // Točkić zumira ka kursoru (ili pomera listu u panelu, ako je miš iznad njega).
+    // zoom tockic
     protected override void OnMouseWheel(MouseWheelEventArgs e)
     {
         base.OnMouseWheel(e);
@@ -208,7 +208,7 @@ public class Game : GameWindow
     }
     private const float CameraKeySpeed = 500f;   // pikseli u sekundi
 
-    // Kamera se pomera dok je taster pritisnut: pomeraj = brzina * dt (isto kao kretanje u terminu 4).
+    // pomeraj = brzina * dt 
     private void HandleCameraKeys(float deltaSeconds)
     {
         if (_renderer == null)
@@ -225,7 +225,7 @@ public class Game : GameWindow
 
         if (dx != 0f || dy != 0f)
         {
-            // Pan pomera svet suprotno od pomeraja, pa se znak okreće.
+            // pan radi suprotno od pomeraja, pomeram mapu ne kameru, zato (-)
             _renderer.Camera.Pan(new System.Numerics.Vector2(-dx, -dy) * CameraKeySpeed * deltaSeconds);
         }
 
@@ -240,7 +240,7 @@ public class Game : GameWindow
         }
     }
 
-    // Ručno -> prva strategija -> druga strategija -> ručno.
+    // manual - auto - auto - manual 
     private void CycleDispatchMode()
     {
         var strategies = _world.Strategies;
@@ -256,7 +256,6 @@ public class Game : GameWindow
         _world.AutoDispatch = current + 1 < strategies.Count ? strategies[current + 1] : null;
     }
 
-    // Jedan potez strategije odmah, i kad je izabrano ručno.
     private void DispatchNow()
     {
         if (_world.Strategies.Count == 0)

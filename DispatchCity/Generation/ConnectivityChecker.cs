@@ -2,9 +2,7 @@
 
 namespace DispatchCity.Generation;
 
-// Jaka povezanost: iz svakog čvora se stiže do svakog drugog.
-// Dovoljno je proveriti jedan čvor: do svih se stiže idući napred i do svih idući unazad
-// (po obrnutim granama). Tada ne postoji ćorsokak u koji se ulazi, a ne izlazi.
+// Jaka povezanost
 public static class ConnectivityChecker
 {
     public static bool IsStronglyConnected(CityGraph graph)
@@ -15,13 +13,13 @@ public static class ConnectivityChecker
             return true;
         }
 
-        // Obilazak napred: koristi odlazne grane.
+        // Obilazak napred
         if (CountForward(graph, 0) != count)
         {
             return false;
         }
 
-        // Obilazak unazad: koristi obrnute grane.
+        // Obilazak unazad
         var incoming = new List<int>[count];
         for (int i = 0; i < count; i++)
         {

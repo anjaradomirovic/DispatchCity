@@ -2,7 +2,7 @@
 
 namespace DispatchCity.Simulation.States;
 
-// Vozilo se vraća u bolnicu bez pacijenta (posle lakog slučaja ili prekinutog poziva).
+//  bez pacijenta lak slucaj/smrt
 public class ReturningState : IAmbulanceState
 {
     private bool _driving;

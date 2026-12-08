@@ -6,13 +6,8 @@ using ImGuiNET;
 
 namespace DispatchCity.UI;
 
-// Kontrolni panel sa strane mape. Samo cita stanje sveta (CPU) i crta ga preko ImGui-ja.
-// Gore je uvek ono sto treba stalno da se vidi (rezultat i vreme), a ispod su dva jezicka:
-// "Igra" (rezim, pozivi, vozila, prikaz) i "Pomoc" (komande i legenda).
-// Tekst je bez dijakritika jer ih osnovni ImGui font nema.
 public class SidePanel
 {
-    // Velicine su razmeri velicine slova, pa se panel skalira zajedno sa prozorom.
     private const float CardWidthRatio = 10.5f;
     private const float CardHeightRatio = 7.2f;
     private const float VehicleCardHeightRatio = 6.6f;
@@ -22,7 +17,6 @@ public class SidePanel
 
     private static readonly float[] SpeedOptions = { 1f, 2f, 4f };
 
-    // Izabrani poziv (UI stanje, svet za njega ne zna).
     public int? SelectedCallId { get; private set; }
 
     public void Draw(GameWorld world, ViewOptions options, float x, float width, float height)
@@ -71,7 +65,6 @@ public class SidePanel
         ImGui.End();
     }
 
-    // ---------- Zaglavlje, rezultat, vreme ----------
 
     private static void DrawHeader(GameWorld world)
     {
@@ -93,7 +86,6 @@ public class SidePanel
         ImGui.PopStyleColor();
     }
 
-    // Cetiri velika broja u redu: bodovi, spaseni, izgubljeni, prosecan odziv.
     private static void DrawScore(GameWorld world)
     {
         ScoreBoard score = world.Score;
@@ -120,7 +112,6 @@ public class SidePanel
         ImGui.TextDisabled(label);
     }
 
-    // Pauza i brzina: pauza je jedno dugme, a brzine su tri dugmeta od kojih je aktivno oznaceno.
     private static void DrawTimeControls(GameWorld world)
     {
         float font = ImGui.GetFontSize();
@@ -151,7 +142,6 @@ public class SidePanel
         }
     }
 
-    // Dugme koje je kad je ukljuceno bordo (jasno se vidi sta je izabrano), a inace zuto.
     private static bool Toggle(string label, bool active, System.Numerics.Vector2 size)
     {
         if (active)
@@ -171,7 +161,6 @@ public class SidePanel
         return clicked;
     }
 
-    // ---------- Rezim: rucno / automatski ----------
 
     private static void DrawControlMode(GameWorld world)
     {
@@ -211,13 +200,11 @@ public class SidePanel
         }
     }
 
-    // ---------- Pozivi ----------
 
     private void DrawCalls(GameWorld world)
     {
         ImGui.Text("Pozivi (" + world.Calls.Count + ")");
 
-        // Ako izabrani poziv vise ne postoji (spasen ili izgubljen), izbor se ponistava.
         if (SelectedCallId != null && FindCall(world, SelectedCallId.Value) == null)
         {
             SelectedCallId = null;
@@ -226,7 +213,6 @@ public class SidePanel
         float font = ImGui.GetFontSize();
         var cardSize = new System.Numerics.Vector2(font * CardWidthRatio, font * CardHeightRatio);
 
-        // Spoljni okvir se pomera horizontalno kad kartica ima vise nego sto staje.
         var rowSize = new System.Numerics.Vector2(0f, cardSize.Y + font * 1.6f);
         ImGui.BeginChild("Pozivi", rowSize, ImGuiChildFlags.None, ImGuiWindowFlags.HorizontalScrollbar);
 
@@ -259,17 +245,14 @@ public class SidePanel
         ImGui.Text("#" + call.Id + "  " + PriorityText(call.Priority));
         ImGui.Text(SeverityText(call.Severity) + " povreda");
 
-        // Jasno ko dolazi i za koliko: vozilo i preostalo vreme, ili poruka da niko ne dolazi.
         DrawArrivalLine(world, call);
 
-        // Traka zdravlja: boja ide od bledozute do narandzaste, iste boje kao ispuna na mapi.
         float health = call.Patient.Health;
         System.Numerics.Vector3 color = Palette.HealthColor(health);
         ImGui.PushStyleColor(ImGuiCol.PlotHistogram, new System.Numerics.Vector4(color.X, color.Y, color.Z, 1f));
         ImGui.ProgressBar(health, new System.Numerics.Vector2(-1f, 0f), (int)(health * 100f) + "%");
         ImGui.PopStyleColor();
 
-        // Klik bilo gde na kartici bira poziv.
         if (ImGui.IsWindowHovered() && ImGui.IsMouseClicked(ImGuiMouseButton.Left))
         {
             SelectedCallId = call.Id;
@@ -302,7 +285,6 @@ public class SidePanel
         ImGui.Text("za " + SecondsText(ambulance.RemainingSeconds));
     }
 
-    // ---------- Vozila ----------
 
     private void DrawAmbulances(GameWorld world)
     {
@@ -332,7 +314,6 @@ public class SidePanel
         }
     }
 
-    // Za vozilo koje vozi: za koji poziv i traka putovanja sa preostalim vremenom.
     private static void DrawTrip(Ambulance ambulance)
     {
         if (ambulance.IsAvailable)
@@ -360,7 +341,6 @@ public class SidePanel
         ImGui.ProgressBar(ambulance.TripProgress, new System.Numerics.Vector2(-1f, 0f), overlay);
     }
 
-    // U rucnom rezimu: dugme za slanje ovog vozila na izabrani poziv.
     private void DrawSendButton(GameWorld world, Ambulance ambulance, EmergencyCall? selected, bool manual)
     {
         if (!manual || !ambulance.IsAvailable)
@@ -384,7 +364,6 @@ public class SidePanel
         }
     }
 
-    // ---------- Prikaz ----------
 
     private static void DrawViewOptions(ViewOptions options)
     {
@@ -407,7 +386,6 @@ public class SidePanel
             return;
         }
 
-        // Legenda: traka od boje "blizu" preko "srednje" do "daleko", ista rampa kao na mapi.
         float font = ImGui.GetFontSize();
         System.Numerics.Vector2 start = ImGui.GetCursorScreenPos();
         float barWidth = ImGui.GetContentRegionAvail().X;
@@ -428,7 +406,6 @@ public class SidePanel
         ImGui.TextDisabled("blizu bolnice  ->  daleko");
     }
 
-    // ---------- Pomoc: komande i legenda ----------
 
     private static void DrawCommands()
     {
@@ -462,7 +439,7 @@ public class SidePanel
         ImGui.TextWrapped(action);
     }
 
-    // Legenda: boje se uzimaju iz Palette, iste kao na mapi, a velicine su razmeri velicine slova.
+    
     private static void DrawLegend()
     {
         ImGui.Text("Legenda");
@@ -509,7 +486,6 @@ public class SidePanel
 
     private static void DrawPrioritySizes(float font)
     {
-        // Najveci krug je visok prioritet; svaki sledeci je manji za isti razmer.
         float[] ratios = { 1f, 0.75f, 0.5f };
         ImDrawListPtr draw = ImGui.GetWindowDrawList();
         System.Numerics.Vector2 start = ImGui.GetCursorScreenPos();
@@ -528,7 +504,6 @@ public class SidePanel
         ImGui.Text("Velicina: prioritet");
     }
 
-    // ---------- Pomocne ----------
 
     private static uint ColorOf(System.Numerics.Vector3 color)
     {

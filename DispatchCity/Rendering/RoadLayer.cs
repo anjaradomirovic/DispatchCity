@@ -7,16 +7,11 @@ using OpenTK.Graphics.OpenGL4;
 
 namespace DispatchCity.Rendering;
 
-// Ulice su statična geometrija: CPU je jednom pretvori u trouglove i pošalje na GPU.
-// Ono što se menja (gužva po ulici, vreme dolaska po raskrsnici) ide u dve male teksture
-// koje se osvežavaju svaki frame, pa se geometrija nikad ponovo ne šalje.
-// Svaki vrh nosi indeks svoje raskrsnice i svoje ulice, a GPU iz tekstura očita vrednosti.
 public class RoadLayer : IRenderLayer
 {
     private const int CircleSegments = 10;
     private const int FloatsPerVertex = 7;   // x, y, r, g, b, raskrsnica, ulica
 
-    // Indeks vrha koji ne učestvuje (npr. strelice nemaju svoju ulicu u teksturi gužve).
     private const float None = -1f;
 
     private readonly Shader _shader;
@@ -42,16 +37,12 @@ public class RoadLayer : IRenderLayer
         CityGraph graph = world.Graph;
         _metrics = world.Config.Metrics;
         var data = new List<float>();
-
-        // Svaka ulica dobija indeks (redni broj u listi grana) po kome GPU traži njenu gužvu.
         var edgeIndex = new Dictionary<Edge, int>();
         for (int i = 0; i < graph.Edges.Count; i++)
         {
             edgeIndex[graph.Edges[i]] = i;
         }
 
-        // Redosled crtanja: ono što je kasnije, nalazi se preko prethodnog.
-        // Prvo tamne ivice svih ulica, pa tek onda ispune, da se ivice ne vide na raskrsnicama.
         AddRoadsOfType(graph, RoadType.Local, edgeIndex, data, true);
         AddRoadsOfType(graph, RoadType.Main, edgeIndex, data, true);
         AddRoadsOfType(graph, RoadType.Avenue, edgeIndex, data, true);
@@ -88,8 +79,6 @@ public class RoadLayer : IRenderLayer
         Update(world);
     }
 
-    // Svaki frame: CPU prepiše trenutne vrednosti u dva niza i pošalje ih u teksture
-    // (nekoliko stotina brojeva), a GPU ih očita pri crtanju.
     public void Update(GameWorld world)
     {
         CityGraph graph = world.Graph;
@@ -114,7 +103,6 @@ public class RoadLayer : IRenderLayer
         _shader.Use();
         _shader.SetMatrix("uViewProj", camera.ViewProjection);
 
-        // Samo uniforme: koji su prikazi uključeni i boje njihovih rampi.
         _shader.SetFloat("uHeatMode", _options.ShowHeatMap ? 1f : 0f);
         _shader.SetFloat("uTrafficMode", _options.ShowTraffic ? 1f : 0f);
         _shader.SetVector3("uNear", Palette.HeatNear);
@@ -123,7 +111,6 @@ public class RoadLayer : IRenderLayer
         _shader.SetVector3("uJamMid", Palette.JamMid);
         _shader.SetVector3("uJamHigh", Palette.JamHigh);
 
-        // Teksture: 0 = vrelina po raskrsnici, 1 = gužva po ulici.
         GL.ActiveTexture(TextureUnit.Texture0);
         GL.BindTexture(TextureTarget.Texture1D, _heatTexture);
         GL.ActiveTexture(TextureUnit.Texture1);
@@ -145,7 +132,6 @@ public class RoadLayer : IRenderLayer
         GL.DeleteTexture(_congestionTexture);
     }
 
-    // Tekstura sa jednim float-om po elementu (R32F). Služi kao tabela koju GPU čita.
     private static int CreateTexture(int size)
     {
         int texture = GL.GenTexture();
@@ -153,7 +139,6 @@ public class RoadLayer : IRenderLayer
         GL.TexImage1D(TextureTarget.Texture1D, 0, PixelInternalFormat.R32f, size, 0,
             PixelFormat.Red, PixelType.Float, IntPtr.Zero);
 
-        // Bez filtriranja: svaka vrednost je tačno jedan element, ne meša se sa susednim.
         GL.TexParameter(TextureTarget.Texture1D, TextureParameterName.TextureMinFilter, (int)TextureMinFilter.Nearest);
         GL.TexParameter(TextureTarget.Texture1D, TextureParameterName.TextureMagFilter, (int)TextureMagFilter.Nearest);
         GL.TexParameter(TextureTarget.Texture1D, TextureParameterName.TextureWrapS, (int)TextureWrapMode.ClampToEdge);
@@ -168,13 +153,11 @@ public class RoadLayer : IRenderLayer
             PixelFormat.Red, PixelType.Float, values);
     }
 
-    // Širina je razmer jedinice mere (WorldMetrics), pa se skalira sa gustinom grada.
     private float WidthOf(RoadType type)
     {
         return _metrics.RoadWidth(type);
     }
 
-    // Vreme dolaska do čvora kao razmer najdužeg vremena (0 do 1).
     private static float HeatOf(TravelTimeMap times, Node node)
     {
         float max = times.MaxTime;
@@ -186,7 +169,6 @@ public class RoadLayer : IRenderLayer
         return time / max;
     }
 
-    // border = true crta tamnu ivicu (šire telo ulice, bez veze sa vrelinom i gužvom).
     private void AddRoadsOfType(CityGraph graph, RoadType type, Dictionary<Edge, int> edgeIndex, List<float> data, bool border)
     {
         Vector3 color = border ? Palette.RoadBorder : Palette.RoadColor(type);
@@ -199,8 +181,6 @@ public class RoadLayer : IRenderLayer
                 continue;
             }
 
-            // Dvosmerna ulica postoji u dva smera, crtamo je samo jednom.
-            // Jednosmerna ima samo jednu granu, pa se crta uvek.
             bool oneWay = graph.FindEdge(edge.To, edge.From) == null;
             if (!oneWay && edge.From.Id > edge.To.Id)
             {
@@ -215,7 +195,7 @@ public class RoadLayer : IRenderLayer
         }
     }
 
-    // Mali trougao na sredini jednosmerne ulice, okrenut u smeru vožnje.
+    // jednosmerna, trougao na centru u smeru voznje
     private void AddOneWayArrows(CityGraph graph, List<float> data)
     {
         Vector3 color = Palette.OneWayArrow;
@@ -238,8 +218,7 @@ public class RoadLayer : IRenderLayer
         }
     }
 
-    // Vrhovi na početku ulice nose raskrsnicu početka, a na kraju raskrsnicu kraja.
-    // GPU između njih glatko prelazi, pa se vidi kako vreme raste duž ulice.
+    
     private void AddQuad(Edge edge, float width, Vector3 color, float edgeIndex, bool border, List<float> data)
     {
         Vector2 from = edge.From.Position;

@@ -4,8 +4,8 @@ using DispatchCity.Pathfinding;
 
 namespace DispatchCity.Generation;
 
-// Određuje koje su ulice bulevari, glavne ili sporedne.
-// Ideja: bulevar je najbrži put kroz ceo grad, pa se pravi traženjem puteva.
+// odredjuje tip ulice
+// bulevar - najbra ulica
 public class RoadClassifier
 {
     private readonly CityGraph _graph;
@@ -27,7 +27,6 @@ public class RoadClassifier
             return;
         }
 
-        // Dva bulevara: s leva na desno i odozgo nadole.
         Node left = _graph.Nodes[0];
         Node right = _graph.Nodes[0];
         Node top = _graph.Nodes[0];
@@ -44,8 +43,6 @@ public class RoadClassifier
         Upgrade(_pathfinder.FindPath(left, right), RoadType.Avenue);
         Upgrade(_pathfinder.FindPath(top, bottom), RoadType.Avenue);
 
-        // Glavne ulice: nekoliko puteva između slučajnih raskrsnica.
-        // Pošto su bulevari brži, glavne ulice se prirodno hvataju za njih.
         for (int i = 0; i < 6; i++)
         {
             Node a = _graph.Nodes[_random.Next(_graph.Nodes.Count)];
@@ -88,7 +85,7 @@ public class RoadClassifier
         edge.SpeedLimit = _metrics.SpeedOf(type);
     }
 
-    // Ulica u suprotnom smeru (ista dva čvora, obrnuto).
+    // ulica u suprotnom smeru (ista dva cvora)
     private Edge? FindReverse(Edge edge)
     {
         foreach (Edge other in edge.To.Outgoing)

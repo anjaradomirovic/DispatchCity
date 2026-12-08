@@ -2,16 +2,16 @@
 
 namespace DispatchCity.Pathfinding;
 
-// Vreme vožnje od jednog čvora (bolnice) do SVAKOG drugog čvora. Jedan Dijkstra prolaz bez cilja:
-// ne traži se put do jedne tačke, nego se obiđe ceo graf. Koristi se za toplotnu mapu.
-// Ako se gužva ili zatvorene ulice promene, Recompute() ponovo računa vremena.
+// vreme voznje od bolnice do svakog cvora
+// dijkstra kroz ceo graf
+// toplotna mapa
 public class TravelTimeMap
 {
     private readonly CityGraph _graph;
     private readonly Node _source;
-    private readonly float[] _times;   // po Id-u čvora, beskonačno ako se do njega ne stiže
+    private readonly float[] _times;   //beskonacno ako se ne stize, ide po id-ju
 
-    // Najduže vreme do nekog dostižnog čvora (za razmeru boja).
+    // najduze vreme do nekog cvora, toplotna mapa
     public float MaxTime { get; private set; }
 
     public TravelTimeMap(CityGraph graph, Node source)
@@ -37,7 +37,7 @@ public class TravelTimeMap
 
         while (open.TryDequeue(out Node? current, out float time))
         {
-            // Zastareo unos: do ovog čvora je u međuvremenu nađen brži put.
+            //nadjen bolji put , preskoci
             if (time > _times[current.Id])
             {
                 continue;

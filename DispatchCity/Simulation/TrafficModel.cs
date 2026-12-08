@@ -4,18 +4,19 @@ using DispatchCity.Core;
 
 namespace DispatchCity.Simulation;
 
-// Gužve u gradu (CPU). Povremeno nastane "zagušenje": oblast oko slučajne raskrsnice u kojoj ulice
-// usporavaju, najviše u centru a manje ka ivici. Posle nekog vremena nestane. Gužva se menja
-// glatko, ne skokovito, pa se najbrži put ne menja naglo nego postepeno kako gužva raste i opada.
-// Model samo upisuje Edge.Congestion; sve ostalo (A*, vozila, toplotna mapa, boja) čita odatle.
+// CPU - guzva
+// najjaca u centru, linearno opada ka ivicama i nestaje polako,
+// kruznog oblika, random sve
+// smanjuje brzinu ulici, A* menja kada se guzva menja
+
 public class TrafficModel
 {
     private class Jam
     {
         public Vector2 Center;
         public float Radius;
-        public float Strength;     // 0 do 1, koliko je gužva jaka u centru
-        public float Remaining;    // sekunde do nestanka
+        public float Strength;     // 0-1
+        public float Remaining;    // vreme do nestajanja
     }
 
     private readonly GameConfig _config;
@@ -55,7 +56,7 @@ public class TrafficModel
             }
         }
 
-        // Svaka ulica se približava svom cilju (gužva koju trenutno "traže" aktivna zagušenja).
+
         float ease = Math.Min(1f, deltaSeconds / _config.CongestionEaseSeconds);
         foreach (Edge edge in _graph.Edges)
         {
@@ -86,8 +87,7 @@ public class TrafficModel
         });
     }
 
-    // Gužva koju ulica "želi": najjača od svih zagušenja, opada linearno sa rastojanjem od centra.
-    // Računa se po sredini ulice, pa su oba smera iste ulice uvek jednako zagušena.
+    // racuna se po centru ulice -> jednaka u oba smera
     private float TargetFor(Edge edge)
     {
         Vector2 middle = (edge.From.Position + edge.To.Position) / 2f;

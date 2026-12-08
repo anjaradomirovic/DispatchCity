@@ -2,8 +2,7 @@
 
 namespace DispatchCity.Rendering;
 
-// Framebuffer objekat (FBO): "nevidljivi ekran" u koji se crta mapa, pa se ta slika
-// kao tekstura obrađuje i tek onda prikazuje na pravom ekranu.
+// FBO
 public class SceneBuffer : IDisposable
 {
     private int _framebuffer;
@@ -43,7 +42,6 @@ public class SceneBuffer : IDisposable
         }
     }
 
-    // Tekstura mora da prati veličinu prozora, inače bi slika bila razvučena.
     public void Resize(int width, int height)
     {
         Width = Math.Max(width, 1);
@@ -58,7 +56,7 @@ public class SceneBuffer : IDisposable
             PixelFormat.Rgba, PixelType.UnsignedByte, IntPtr.Zero);
     }
 
-    // Od ovog trenutka se crta u teksturu, a ne na ekran.
+    // crta u teksturu ne na ekran
     public void Bind()
     {
         GL.BindFramebuffer(FramebufferTarget.Framebuffer, _framebuffer);

@@ -4,10 +4,10 @@ public class Patient
 {
     private readonly float _survivalSeconds;
 
-    // Zdravlje je razmer: 1 = zdrav, 0 = izgubljen. Tako ne zavisi od izabrane skale.
+    // 1 = zdrav, 0 = izgubljen
     public float Health { get; private set; } = 1f;
 
-    // Kad vozilo stigne, zdravlje prestaje da opada.
+    // vozilo tu - zdravlje ne opada
     public bool IsBeingTreated { get; private set; }
 
     public bool IsDead
@@ -15,7 +15,7 @@ public class Patient
         get { return Health <= 0f; }
     }
 
-    // survivalSeconds: za koliko sekundi bez pomoći zdravlje padne sa 1 na 0.
+    // broj sekundi za health 1->0
     public Patient(float survivalSeconds)
     {
         _survivalSeconds = survivalSeconds;

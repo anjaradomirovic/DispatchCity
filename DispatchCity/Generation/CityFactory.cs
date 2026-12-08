@@ -3,7 +3,7 @@ using DispatchCity.Core;
 
 namespace DispatchCity.Generation;
 
-// Jedno mesto gde se od konfiguracije pravi grad (koristi ga i igra i test seed-ova).
+// od konfiguracije do grada
 public static class CityFactory
 {
     public static CityGraph Create(GameConfig config)
@@ -20,7 +20,7 @@ public static class CityFactory
             .Build();
     }
 
-    // Pravila koja mapa mora da ispuni da bi bila prihvaćena.
+    // pravila za mapu
     public static bool Validate(CityGraph graph, out string error)
     {
         if (graph.Nodes.Count < 2)

@@ -3,12 +3,11 @@ using DispatchCity.Simulation;
 
 namespace DispatchCity.Config;
 
-// Sve veličine u igri su razmeri jedne jedinice mere: razmaka između raskrsnica (Spacing).
-// Promeni se jedinica, i ulice, bolnica, vozila i brzine se skaliraju zajedno.
-// Brojevi ispod su razmeri, a ne pikseli ni svetske jedinice.
+// Sve velicine u igri su razmeri jedne jedinice mere: razmaka izmedju raskrsnica spacing = unit
+// sve je u razmeri nista nije u pikselima
 public class WorldMetrics
 {
-    // Širina ulice (razmer prema jedinici).
+    // sirine ulica
     private const float LocalWidth = 0.09f;
     private const float MainWidth = 0.14f;
     private const float AvenueWidth = 0.22f;
@@ -17,12 +16,12 @@ public class WorldMetrics
     private const float BorderWidth = 0.02f;
     private const float LaneCenterRatio = 0.25f;
 
-    // Brzina ulice (jedinica mere u sekundi).
+    // Brzina ulice - u jedinicama mere po sekundi
     private const float LocalSpeed = 0.107f;
     private const float MainSpeed = 0.173f;
     private const float AvenueSpeed = 0.267f;
 
-    // Veličina poziva po prioritetu (razmer prema CallBaseRadius).
+    // velicina poziva po prioritetu (CallBaseRadius)
     private const float LowCallScale = 0.8f;
     private const float MediumCallScale = 1.0f;
     private const float HighCallScale = 1.3f;
@@ -34,7 +33,7 @@ public class WorldMetrics
         Unit = unit;
     }
 
-    // Pojas okruženja oko mape.
+    // margina sveta - pojas oko mape
     public float WorldMargin
     {
         get { return 1.6f * Unit; }
@@ -60,13 +59,15 @@ public class WorldMetrics
         get { return 0.04f * Unit; }
     }
 
-    // Poluprečnik poziva srednjeg prioriteta. Ostali se skaliraju razmerom (vidi CallRadius).
+    // Poluprecnik poziva srednjeg prioriteta
+    // Ostali se skaliraju razmerom -> CallRadius(Priority)
     public float CallBaseRadius
     {
         get { return 0.13f * Unit; }
     }
 
-    // Poluprečnik poziva za dati prioritet. Koriste ga i krug i slika, da uvek budu iste veličine.
+    // precnik u odnosu na prioritet poziva (nizak, srednji, visok)
+    // koristi ga i krug i slika
     public float CallRadius(Priority priority)
     {
         switch (priority)
@@ -80,7 +81,7 @@ public class WorldMetrics
         }
     }
 
-    // Poluprečnik oblasti zahvaćene gužvom (u jedinicama mere).
+    // poluprecnik guzve jer je ona krug, crta se samo po ulicama
     public float JamRadiusMin
     {
         get { return 1.5f * Unit; }

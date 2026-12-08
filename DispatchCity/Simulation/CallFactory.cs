@@ -3,7 +3,7 @@ using DispatchCity.Core;
 
 namespace DispatchCity.Simulation;
 
-// Factory: jedino mesto gde se prave pozivi (lokacija, prioritet, težina, pacijent).
+//fabrika poziva
 public class CallFactory
 {
     private readonly GameConfig _config;
@@ -18,8 +18,7 @@ public class CallFactory
         _random = new Random(config.Seed + 4);
     }
 
-    // Vraća null ako nema slobodne raskrsnice. Poziv ne može nastati u bolnici
-    // ni na raskrsnici na kojoj već čeka drugi poziv.
+    // sve raskrsince pune -> null
     public EmergencyCall? Create(IReadOnlyList<EmergencyCall> active, Node hospitalNode)
     {
         Node? location = PickFreeNode(active, hospitalNode);
@@ -39,7 +38,7 @@ public class CallFactory
 
     private Node? PickFreeNode(IReadOnlyList<EmergencyCall> active, Node hospitalNode)
     {
-        // Slučajan pokušaj, a ako ne uspe, ne čekamo: poziv se pravi sledeći put.
+        
         for (int attempt = 0; attempt < 30; attempt++)
         {
             Node node = _graph.Nodes[_random.Next(_graph.Nodes.Count)];
@@ -65,7 +64,7 @@ public class CallFactory
         return null;
     }
 
-    // Niski prioriteti su češći od visokih.
+    // niski prioritet veci od visokih
     private Priority PickPriority()
     {
         double roll = _random.NextDouble();

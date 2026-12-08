@@ -1,9 +1,6 @@
 ﻿namespace DispatchCity.Rendering;
 
-// Privremeni crteži, napravljeni u kodu (CPU crtanje u niz piksela, kao u terminu 2).
-// Koriste se dok ne postoje tvoji PNG-ovi u assets/. Isti format kao tvoji crteži:
-//   bakica: 512 x 256, 4 kolone x 2 reda sličica od 128 x 128 (red 0 = stabilna, red 1 = kritična)
-//   ambulanta: 128 x 128, okrenuta udesno, pogled odozgo
+
 public static class PlaceholderSprites
 {
     private const int Cell = 128;
@@ -44,7 +41,6 @@ public static class PlaceholderSprites
         return Texture2D.FromPixels(Cell, Cell, pixels);
     }
 
-    // Drvo: smeđe deblo i tri zelena kruga (krošnja). Jedna sličica 128 x 128.
     public static Texture2D CreateTree()
     {
         byte[] pixels = new byte[Cell * Cell * 4];
@@ -58,10 +54,8 @@ public static class PlaceholderSprites
         return Texture2D.FromPixels(Cell, Cell, pixels);
     }
 
-    // frame = kolona (0 do 3), row = 0 stabilna / 1 kritična.
     private static void DrawGrandma(byte[] pixels, int width, int originX, int originY, int frame, int row)
     {
-        // Kolona menja položaj ruke (mahanje) ili drhtanje, pa niz sličica izgleda kao animacija.
         float wave = MathF.Sin(frame * MathF.PI / 2f);
         int shake = row == 1 ? (frame % 2 == 0 ? -4 : 4) : 0;
         int x = originX + 64 + shake;

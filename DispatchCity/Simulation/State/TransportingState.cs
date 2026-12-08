@@ -2,7 +2,7 @@
 
 namespace DispatchCity.Simulation.States;
 
-// Vozilo vozi pacijenta u bolnicu. Kad stigne, poziv je završen i vozilo je slobodno.
+// vozi tezeg pacijenta u bolnicu
 public class TransportingState : IAmbulanceState
 {
     private bool _driving;

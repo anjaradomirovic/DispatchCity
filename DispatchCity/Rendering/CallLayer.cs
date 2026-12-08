@@ -3,12 +3,9 @@ using DispatchCity.Simulation;
 
 namespace DispatchCity.Rendering;
 
-// Pozivi na mapi. CPU kaže koliko je pacijent zdrav, a GPU crta krugove.
-// Prsten pokazuje težinu povrede, veličina prioritet, a ispuna zdravlje:
-// što je pacijent lošije, ispuna je manja i narandžastija.
+// pozivi na mapi
 public class CallLayer : InstancedCircleLayer
 {
-    // Ispuna se smanjuje sa 80% na 30% prstena kako zdravlje pada.
     private const float FullFill = 0.8f;
     private const float EmptyFill = 0.3f;
 

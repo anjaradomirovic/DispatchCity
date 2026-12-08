@@ -2,12 +2,6 @@
 
 namespace DispatchCity.Rendering;
 
-// Kamera je samo matrica. CPU je računa jednom po frame-u, a GPU je u vertex shaderu
-// množi sa svakim vrhom (svetske koordinate -> clip prostor). Zato pomeranje i zumiranje
-// ne dira bafere sa geometrijom.
-//
-// Kamera ne može da izađe iz "granica" (grad + pojas oko njega). Pri zumu 1 se vide cele granice,
-// a kad se zumira, pogled se zaustavlja na ivici granica.
 public class Camera2D
 {
     private const float MaxZoom = 8f;
@@ -34,7 +28,7 @@ public class Camera2D
         get { return _viewportWidth / _viewportHeight; }
     }
 
-    // Visina pogleda pri zumu 1: najmanja pri kojoj se granice vide cele, bez obzira na oblik prozora.
+   
     private float FitHeight
     {
         get
@@ -55,7 +49,6 @@ public class Camera2D
         get { return ViewHeight * Aspect; }
     }
 
-    // Ortografska projekcija. Y osa ide nadole (kao u mapi), zato su bottom i top zamenjeni.
     public Matrix4x4 ViewProjection
     {
         get
@@ -79,7 +72,7 @@ public class Camera2D
         }
     }
 
-    // Piksel na ekranu -> tačka u svetu.
+ 
     public Vector2 ScreenToWorld(Vector2 screen)
     {
         float nx = screen.X / _viewportWidth - 0.5f;
@@ -87,7 +80,7 @@ public class Camera2D
         return Center + new Vector2(nx * ViewWidth, ny * ViewHeight);
     }
 
-    // Prevlačenje mišem: svet se pomera za onoliko koliko je miš prešao.
+    
     public void Pan(Vector2 screenDelta)
     {
         float worldPerPixel = ViewHeight / _viewportHeight;
@@ -95,7 +88,7 @@ public class Camera2D
         ClampCenter();
     }
 
-    // Zum ka tački ispod miša: ta tačka sveta ostaje tačno ispod kursora (ako granice dozvoljavaju).
+    
     public void ZoomAt(Vector2 screenPoint, float factor)
     {
         Vector2 before = ScreenToWorld(screenPoint);
@@ -105,7 +98,7 @@ public class Camera2D
         ClampCenter();
     }
 
-    // Pogled ne sme da izađe iz granica. Ako je pogled širi od granica na nekoj osi, centrira se.
+    // ne izlazi van granica, centrira se na sredinu ako je veci viewport od granica
     private void ClampCenter()
     {
         Center = new Vector2(

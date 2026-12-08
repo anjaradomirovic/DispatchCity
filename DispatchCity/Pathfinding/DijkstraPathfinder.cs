@@ -9,7 +9,7 @@ public class DijkstraPathfinder : IPathfinder
         get { return "Dijkstra"; }
     }
 
-    // Koliko je čvorova obrađeno u poslednjem traženju.
+    // broj cvorova obradjenih u poslednjoj pretrazi
     public int LastVisitedCount { get; private set; }
 
     public IReadOnlyList<Edge>? FindPath(Node start, Node goal)

@@ -2,8 +2,6 @@ using OpenTK.Graphics.OpenGL4;
 
 namespace DispatchCity.Rendering;
 
-// Pravougaonik od dva trougla na grafičkoj kartici (VAO + VBO + EBO, kao u terminu 1).
-// Pravi se jednom, a Draw ga crta. Zamenjuje isti kod koji se ranije ponavljao u više slojeva.
 public class QuadMesh : IDisposable
 {
 	private readonly int _vao;
@@ -39,7 +37,6 @@ public class QuadMesh : IDisposable
 		}
 	}
 
-	// Kvadrat od -0.5 do 0.5 sa UV koordinatama; (0, 0) u slici je gornji levi ugao. Za sprite-ove.
 	public static QuadMesh Unit()
 	{
 		float[] vertices =
@@ -52,7 +49,6 @@ public class QuadMesh : IDisposable
 		return new QuadMesh(vertices, true);
 	}
 
-	// Pravougaonik samo sa pozicijama (koordinate sveta ili ekrana). Boju računa shader.
 	public static QuadMesh Rectangle(float minX, float minY, float maxX, float maxY)
 	{
 		float[] vertices =
@@ -65,7 +61,6 @@ public class QuadMesh : IDisposable
 		return new QuadMesh(vertices, false);
 	}
 
-	// Ceo ekran u koordinatama isecanja (od -1 do 1), za prolaze preko celog prozora.
 	public static QuadMesh FullScreen()
 	{
 		return Rectangle(-1f, -1f, 1f, 1f);

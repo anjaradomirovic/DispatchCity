@@ -23,10 +23,8 @@ public abstract class InstancedCircleLayer : IRenderLayer
         _shader = shader;
     }
 
-    // Statični slojevi (bolnica) se šalju na GPU jednom, dinamični (vozila) svaki frame.
     protected abstract bool IsDynamic { get; }
 
-    // Koje krugove sloj trenutno crta. Poziva se na CPU, bez ikakvog OpenGL-a.
     protected abstract void Collect(GameWorld world, List<CircleInstance> into);
 
     public void Initialize(GameWorld world)
@@ -36,8 +34,6 @@ public abstract class InstancedCircleLayer : IRenderLayer
         _instanceVbo = GL.GenBuffer();
 
         GL.BindVertexArray(_vao);
-
-        // Jedinični krug kao "lepeza" trouglova: centar pa tačke na obodu (poslednja je ista kao prva).
         var mesh = new float[(Segments + 2) * 2];
         mesh[0] = 0f;
         mesh[1] = 0f;
@@ -53,7 +49,6 @@ public abstract class InstancedCircleLayer : IRenderLayer
         GL.VertexAttribPointer(0, 2, VertexAttribPointerType.Float, false, 2 * sizeof(float), 0);
         GL.EnableVertexAttribArray(0);
 
-        // Podaci po instanci: divisor 1 znači da se atribut menja po instanci, a ne po vrhu.
         GL.BindBuffer(BufferTarget.ArrayBuffer, _instanceVbo);
         int stride = FloatsPerInstance * sizeof(float);
         GL.VertexAttribPointer(1, 3, VertexAttribPointerType.Float, false, stride, 0);

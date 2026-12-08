@@ -1,6 +1,5 @@
 ﻿namespace DispatchCity.Simulation.State;
 
-// Vozilo stoji u bolnici i čeka zadatak. Zadatak mu daje Ambulance.Assign.
 public class IdleState : IAmbulanceState
 {
     public string Name

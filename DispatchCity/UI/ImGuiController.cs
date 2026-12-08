@@ -8,8 +8,7 @@ using System.Runtime.CompilerServices;
 
 namespace DispatchCity.UI;
 
-// Most između ImGui-ja i OpenGL-a: prosleđuje miša u ImGui i crta ono što ImGui vrati.
-// ImGui sam ne crta ništa. Daje listu trouglova (CPU), a ovde ih šaljemo GPU-u.
+// prosledjuje mis u ImGui, deli na trouglove i salje shaderu
 public class ImGuiController : IDisposable
 {
     private const string VertexSource =
@@ -50,7 +49,7 @@ public class ImGuiController : IDisposable
     private int _windowHeight;
     private bool _frameBegun;
 
-    // Kad je miš iznad panela, mapa ne sme da reaguje (prevlačenje, zum).
+   
     public bool WantsMouse
     {
         get { return ImGui.GetIO().WantCaptureMouse; }
@@ -77,7 +76,6 @@ public class ImGuiController : IDisposable
         _windowHeight = height;
     }
 
-    // Skalira ceo tekst panela (1 = početna veličina). Razmaci se skaliraju u UiTheme.Apply.
     public void SetScale(float scale)
     {
         ImGui.GetIO().FontGlobalScale = scale;
@@ -88,7 +86,7 @@ public class ImGuiController : IDisposable
         ImGui.GetIO().AddMouseWheelEvent(0f, offsetY);
     }
 
-    // Početak frame-a: stanje miša ide u ImGui, posle ovoga se crta panel (ImGui.Begin...).
+    // pocetak frame-a
     public void Update(GameWindow window, float deltaSeconds)
     {
         ImGuiIOPtr io = ImGui.GetIO();
@@ -106,7 +104,7 @@ public class ImGuiController : IDisposable
         _frameBegun = true;
     }
 
-    // Kraj frame-a: ImGui pravi trouglove, a mi ih crtamo.
+    // frame - crtanje 
     public void Render()
     {
         if (!_frameBegun)
@@ -155,7 +153,7 @@ public class ImGuiController : IDisposable
         CreateFontTexture();
     }
 
-    // Slova su slika (atlas) koju ImGui napravi na CPU-u, a mi je šaljemo GPU-u kao teksturu.
+    // slova su atlasirana u jednu teksturu, svaki font ima svoj
     private void CreateFontTexture()
     {
         ImGuiIOPtr io = ImGui.GetIO();
@@ -179,7 +177,7 @@ public class ImGuiController : IDisposable
             return;
         }
 
-        // Panel se crta preko celog prozora, a ne samo preko dela sa mapom.
+        // preko celog prozora
         GL.Viewport(0, 0, _windowWidth, _windowHeight);
 
         ImGuiIOPtr io = ImGui.GetIO();
@@ -194,7 +192,7 @@ public class ImGuiController : IDisposable
         GL.BindBuffer(BufferTarget.ArrayBuffer, _vertexBuffer);
         GL.BindBuffer(BufferTarget.ElementArrayBuffer, _indexBuffer);
 
-        // Providnost (alfa blending) za zaobljene ivice i senke, bez dubine i odsecanja stranica.
+        // providnost
         GL.Enable(EnableCap.Blend);
         GL.BlendEquation(BlendEquationMode.FuncAdd);
         GL.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
@@ -220,7 +218,7 @@ public class ImGuiController : IDisposable
                 GL.ActiveTexture(TextureUnit.Texture0);
                 GL.BindTexture(TextureTarget.Texture2D, (int)command.GetTexID());
 
-                // ImGui šalje pravougaonik van koga se ne crta (npr. da se tekst ne prelije iz panela).
+                // za ne prelivanje teksta, scissor test
                 System.Numerics.Vector4 clip = command.ClipRect;
                 GL.Scissor((int)clip.X, _windowHeight - (int)clip.W,
                     (int)(clip.Z - clip.X), (int)(clip.W - clip.Y));

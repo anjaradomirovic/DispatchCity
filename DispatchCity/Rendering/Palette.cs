@@ -4,7 +4,7 @@ using DispatchCity.Simulation;
 
 namespace DispatchCity.Rendering;
 
-// Sve boje na jednom mestu. Menjaš ovde, promeni se u celoj igri.
+// Sve boje za celu igru
 public static class Palette
 {
     public static Vector3 Background
@@ -25,7 +25,7 @@ public static class Palette
         }
     }
 
-    // Strelica na jednosmernoj ulici.
+    // Strelica na jednosmernoj ulici
     public static Vector3 OneWayArrow
     {
         get { return FromHex(0xA8A18E); }
@@ -36,7 +36,7 @@ public static class Palette
         get { return FromHex(0xF08A7E); }   // koral
     }
 
-    // Gužva boji ulicu od njene boje ka bledožutoj (srednja), pa narandžastoj (jaka). Bez oštrih crvenih tonova.
+    // guzva: bledozuta ka narandzastoj
     public static Vector3 JamMid
     {
         get { return FromHex(0xF6D77A); }
@@ -47,7 +47,7 @@ public static class Palette
         get { return FromHex(0xF08A3C); }
     }
 
-    // Rampa toplotne mape: blizu bolnice je bledo, daleko je tamnije. Bez oštrih crvenih tonova.
+    // toplotna mapa
     public static Vector3 HeatNear
     {
         get { return FromHex(0xF6EBB5); }
@@ -63,7 +63,7 @@ public static class Palette
         get { return FromHex(0xD9695F); }
     }
 
-    // Poziv: boja ispune ide od bledožute (zdrav) do narandžaste (kritičan), bez oštrih crvenih tonova.
+    // ispuna-poziv
     public static Vector3 HealthColor(float health)
     {
         Vector3 critical = FromHex(0xF08A3C);
@@ -71,7 +71,7 @@ public static class Palette
         return Vector3.Lerp(critical, healthy, Math.Clamp(health, 0f, 1f));
     }
 
-    // Prsten poziva: laka povreda je neutralna, teška je koral.
+    // prsten-poziv
     public static Vector3 CallRing(InjurySeverity severity)
     {
         return severity == InjurySeverity.Heavy ? FromHex(0xE5634F) : FromHex(0xB9B29F);
@@ -87,13 +87,13 @@ public static class Palette
         get { return FromHex(0xFFFFFF); }
     }
 
-    // Zatvorena ulica.
+    
     public static Vector3 ClosedRoad
     {
         get { return FromHex(0x9E3B33); }
     }
 
-    // Uvodni ekran.
+    // Uvodni ekran
     public static Vector3 MenuSkyTop { get { return FromHex(0x6FB1E6); } }
     public static Vector3 MenuSkyBottom { get { return FromHex(0xD6EEFA); } }
     public static Vector3 MenuGrassFar { get { return FromHex(0x9ED36B); } }
@@ -103,13 +103,12 @@ public static class Palette
     public static Vector3 MenuTrackEdge { get { return FromHex(0x4A2E1C); } }
     public static Vector3 MenuPlate { get { return FromHex(0x6D1A2E); } }
 
-    // Tamna ivica oko ulica, da se jasno vide na pozadini.
+    
     public static Vector3 RoadBorder
     {
         get { return FromHex(0x3B3733); }
     }
 
-    // Pozadina (teren ispod ulica).
     public static Vector3 Grass
     {
         get { return FromHex(0xDCE8C4); }
@@ -130,15 +129,14 @@ public static class Palette
         get { return FromHex(0xEFE6C8); }
     }
 
-    // Završna obrada: vinjeta pri porazu i sjaj pri spašenom pacijentu.
     public static Vector3 VignetteRed
     {
         get { return FromHex(0xC8402F); }
     }
 
-    public static Vector3 GlowWarm
+    public static Vector3 GlowRed
     {
-        get { return FromHex(0x5A4A22); }
+        get { return FromHex(0xE5262B); }
     }
 
     private static Vector3 FromHex(int rgb)

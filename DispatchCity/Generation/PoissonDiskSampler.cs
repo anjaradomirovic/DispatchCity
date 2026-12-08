@@ -10,8 +10,9 @@ public class PoissonDiskSampler
     private readonly int _attempts;
     private readonly Random _random;
 
-    // width, height: veličina mape. minDistance: najmanje rastojanje između tačaka.
-    // attempts: koliko puta pokušavamo da nađemo novu tačku oko postojeće (30 je standard).
+    // width, height - velicina mape
+    // minDistance najmanja udaljenost 2 tacke
+    // attempts, broj pokusaja trazenja nove tacke
     public PoissonDiskSampler(float width, float height, float minDistance, int seed, int attempts = 30)
     {
         _width = width;
@@ -23,7 +24,7 @@ public class PoissonDiskSampler
 
     public List<Vector2> Generate()
     {
-        // Mreža ćelija ubrzava proveru "ima li neko blizu". Ćelija je takva da u nju stane najviše jedna tačka.
+        // mreza celija, celija - max 1 tacka
         float cellSize = _minDistance / MathF.Sqrt(2f);
         int cols = (int)MathF.Ceiling(_width / cellSize);
         int rows = (int)MathF.Ceiling(_height / cellSize);
@@ -33,14 +34,14 @@ public class PoissonDiskSampler
         {
             for (int y = 0; y < rows; y++)
             {
-                grid[x, y] = -1;   // -1 znači da je ćelija prazna
+                grid[x, y] = -1;   // celija prazna
             }
         }
 
         var points = new List<Vector2>();
-        var active = new List<int>();   // tačke oko kojih još tražimo nove
+        var active = new List<int>();   // tacke oko kojih trazimo nove
 
-        // Prva tačka je slučajna.
+        // random prva tacka
         var first = new Vector2(
             (float)_random.NextDouble() * _width,
             (float)_random.NextDouble() * _height);
@@ -53,8 +54,7 @@ public class PoissonDiskSampler
             bool found = false;
 
             for (int i = 0; i < _attempts; i++)
-            {
-                // Nova tačka je na slučajnom mestu u prstenu između minDistance i 2 * minDistance.
+            { 
                 float angle = (float)(_random.NextDouble() * Math.PI * 2.0);
                 float radius = _minDistance * (1f + (float)_random.NextDouble());
                 var candidate = new Vector2(
@@ -69,7 +69,6 @@ public class PoissonDiskSampler
                 }
             }
 
-            // Ako oko tačke nema mesta, više je ne razmatramo.
             if (!found)
             {
                 active.RemoveAt(activeIndex);
@@ -92,7 +91,7 @@ public class PoissonDiskSampler
 
     private bool IsValid(Vector2 candidate, List<Vector2> points, int[,] grid, float cellSize, int cols, int rows)
     {
-        // Mora biti unutar mape.
+        // mora da je unutar mape
         if (candidate.X < 0f || candidate.X >= _width || candidate.Y < 0f || candidate.Y >= _height)
         {
             return false;
@@ -101,7 +100,6 @@ public class PoissonDiskSampler
         int cx = (int)(candidate.X / cellSize);
         int cy = (int)(candidate.Y / cellSize);
 
-        // Proveravamo susedne ćelije (2 u svakom smeru).
         int minX = Math.Max(0, cx - 2);
         int maxX = Math.Min(cols - 1, cx + 2);
         int minY = Math.Max(0, cy - 2);

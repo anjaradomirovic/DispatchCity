@@ -1,5 +1,5 @@
 ﻿namespace DispatchCity.Simulation;
 
-// Laka povreda: vozilo stigne, kratko ostane na licu mesta i vraća se.
-// Teška povreda: vozilo preuzima pacijenta i vozi ga u bolnicu.
+// laka - ostane kratko
+// teska - preuzima i nosi u bolnicu
 public enum InjurySeverity { Light, Heavy }

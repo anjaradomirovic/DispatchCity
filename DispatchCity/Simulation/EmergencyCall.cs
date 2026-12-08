@@ -13,11 +13,9 @@ public class EmergencyCall
     public CallStatus Status { get; private set; } = CallStatus.Waiting;
     public Ambulance? AssignedAmbulance { get; private set; }
 
-    // Koliko je poziv čekao do dolaska vozila. Posle dolaska se ne povećava.
     public float WaitedSeconds { get; private set; }
 
-    // Vreme odziva (isto što i WaitedSeconds, zabeleženo u trenutku dolaska). Ulazi u bodovanje.
-    public float ResponseSeconds { get; private set; }
+    public float ResponseSeconds { get; private set; }// bitno za bodovanje
 
     public EmergencyCall(int id, Node location, Priority priority, InjurySeverity severity, Patient patient)
     {

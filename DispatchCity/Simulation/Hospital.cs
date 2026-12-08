@@ -1,6 +1,5 @@
 ﻿using DispatchCity.Core;
 
-// Namespace je Simulation, a ne Game, jer bi se sudario sa klasom DispatchCity.Game.
 namespace DispatchCity.Simulation;
 
 public class Hospital

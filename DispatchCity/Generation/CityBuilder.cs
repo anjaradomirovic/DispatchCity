@@ -17,7 +17,7 @@ public class CityBuilder
     private readonly List<Candidate> _roads = new List<Candidate>();
     private readonly CityGraph _graph = new CityGraph();
 
-    // Korak 3: tipovi ulica (bulevari, glavne, sporedne).
+    // tipovi ulica 
     public CityBuilder WithRoadTypes()
     {
         var classifier = new RoadClassifier(_graph, _seed, new WorldMetrics(_minDistance));
@@ -50,7 +50,7 @@ public class CityBuilder
         return this;
     }
 
-    // Korak 1: raskrsnice.
+    // raskrsnice, poisson disk
     public CityBuilder WithPoints()
     {
         var sampler = new PoissonDiskSampler(_width, _height, _minDistance, _seed);
@@ -63,7 +63,7 @@ public class CityBuilder
         return this;
     }
 
-    // Korak 2: ulice. Nikad se ne seku, nema trouglova ni oštrih uglova.
+    // bez: trouglova, ostrih uglova, preklapanja ulica, i odvojenih komponenti
     public CityBuilder WithRoads()
     {
         var candidates = FindCandidates();
@@ -72,7 +72,7 @@ public class CityBuilder
         var unionFind = new UnionFind(_points.Count);
         var rejected = new List<Candidate>();
 
-        // Prolaz 1: razapinjuće stablo (samo ulice koje ne seku druge).
+        // razapinjujuce stablo
         foreach (Candidate c in candidates)
         {
             if (unionFind.Find(c.A) != unionFind.Find(c.B) && !CrossesExisting(c))
@@ -86,10 +86,10 @@ public class CityBuilder
             }
         }
 
-        // Prolaz 2: ako su ostala odvojena ostrva, spajamo ih.
+        // odvojena ostrva spajamo, sa ulicom koja nista ne preseca
         ConnectIslands(unionFind);
 
-        // Prolaz 3: dodatne ulice (petlje), uz stroga pravila.
+        // jos ulica
         var random = new Random(_seed + 1);
         foreach (Candidate c in rejected)
         {
@@ -105,9 +105,9 @@ public class CityBuilder
             {
                 continue;
             }
-            if (HasCommonNeighbor(c.A, c.B))
+            if (HasCommonNeighbor(c.A, c.B)) // pravi trougao
             {
-                continue;   // bi napravilo trougao
+                continue;   
             }
             if (TooSharpAngle(c.A, c.B) || TooSharpAngle(c.B, c.A))
             {
@@ -122,8 +122,7 @@ public class CityBuilder
         return this;
     }
 
-    // Korak 4: jednosmerne ulice. Samo sporedne (Local) ulice, a svaka promena se
-    // zadržava samo ako graf ostaje jako povezan, inače se ulica vraća u dvosmernu.
+    // jednosmerna ako ostaje jako povezan
     public CityBuilder WithOneWayStreets(float fraction)
     {
         var random = new Random(_seed + 3);
@@ -137,7 +136,7 @@ public class CityBuilder
             }
         }
 
-        // Mešanje (Fisher-Yates) da jednosmerne ulice nisu grupisane na jednom mestu.
+        // Fisher-Yates
         for (int i = pairs.Count - 1; i > 0; i--)
         {
             int j = random.Next(i + 1);
@@ -160,7 +159,7 @@ public class CityBuilder
                 continue;
             }
 
-            // Pokušavamo oba smera, nasumičnim redom.
+            // oba smera su ok, biramo nasumice jedan
             bool forwardFirst = random.Next(2) == 0;
             Edge first = forwardFirst ? forward : backward;
             Edge second = forwardFirst ? backward : forward;
@@ -173,6 +172,7 @@ public class CityBuilder
         return this;
     }
 
+    
     private bool TryRemove(Edge edge)
     {
         _graph.RemoveEdge(edge);
@@ -184,7 +184,7 @@ public class CityBuilder
         return false;
     }
 
-    // Da li se bilo koje dve ulice (koje ne dele raskrsnicu) seku. Koristi se u validaciji mape.
+    
     public static bool HasCrossingRoads(CityGraph graph)
     {
         IReadOnlyList<Edge> edges = graph.Edges;
@@ -221,7 +221,7 @@ public class CityBuilder
         _roads.Add(c);
     }
 
-    // Spaja odvojene delove grada najkraćom ulicom koja ništa ne preseca.
+    //spajanje ulicom koja ne sece
     private void ConnectIslands(UnionFind unionFind)
     {
         var all = new List<Candidate>();
@@ -271,7 +271,7 @@ public class CityBuilder
         return false;
     }
 
-    // Da li nova ulica iz "from" ka "to" zaklapa oštar ugao sa nekom postojećom iz "from".
+    
     private bool TooSharpAngle(int from, int to)
     {
         Vector2 newDir = Vector2.Normalize(_points[to] - _points[from]);
@@ -320,7 +320,7 @@ public class CityBuilder
         return firstSplits && secondSplits;
     }
 
-    // Na kojoj strani prave o-a se nalazi tačka b.
+    // sa koje strane je tacka b
     private static float Cross(Vector2 o, Vector2 a, Vector2 b)
     {
         return (a.X - o.X) * (b.Y - o.Y) - (a.Y - o.Y) * (b.X - o.X);

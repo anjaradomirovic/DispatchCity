@@ -11,10 +11,10 @@ public class AStarPathfinder : IPathfinder
         get { return "A*"; }
     }
 
-    // Koliko je čvorova obrađeno u poslednjem traženju (za poređenje sa Dijkstrom u izveštaju).
+    // broj u poslednjem trazenju 
     public int LastVisitedCount { get; private set; }
 
-    // maxSpeed je najveća brzina ulice u gradu, koristi se u heuristici.
+    // maxspeed - u gradu, za heuristiku
     public AStarPathfinder(float maxSpeed)
     {
         _maxSpeed = maxSpeed;
@@ -40,7 +40,7 @@ public class AStarPathfinder : IPathfinder
                 return BuildPath(cameFrom, start, goal);
             }
 
-            // Čvor može biti u redu više puta, obrađujemo ga samo jednom.
+            // obradjujemo samo ako nismo vec obradili
             if (!closed.Add(current))
             {
                 continue;
@@ -77,14 +77,14 @@ public class AStarPathfinder : IPathfinder
         return null;   // put ne postoji
     }
 
-    // Procena preostalog vremena: vazdušna linija podeljena sa najvećom brzinom.
+    // procena preostalog vremena od a do b, vazdusna distanca/maxspeed
     private float Heuristic(Node a, Node b)
     {
         float distance = System.Numerics.Vector2.Distance(a.Position, b.Position);
         return distance / _maxSpeed;
     }
 
-    // Ide unazad od cilja do starta i okreće redosled.
+    // cilj - start, start - cilj
     private IReadOnlyList<Edge> BuildPath(Dictionary<Node, Edge> cameFrom, Node start, Node goal)
     {
         var path = new List<Edge>();

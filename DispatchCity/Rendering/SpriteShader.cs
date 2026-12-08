@@ -1,11 +1,10 @@
 ﻿namespace DispatchCity.Rendering;
 
-// Shaderi za slike (sprite-ove) i svetlo sirene.
-// Isti kvadrat se crta za svaki objekat; položaj, veličina, ugao i sličica stižu kao uniforme.
+// slike, svetlo sirene
 public static class SpriteShaders
 {
-    // Kvadrat je od -0.5 do 0.5, a uAspect (širina / visina sličice) ga razvlači na oblik slike. Y osa ide nadole kao u mapi i u slici, pa se slika ne obrće.
-    // uCell je (kolona, red) sličice u atlasu, a uGrid je (broj kolona, broj redova) atlasa.
+    // kvadrat -0.5 do 0.5
+    // uAspect (širina / visina sličice) 
     public const string Vertex = """
         #version 330 core
         layout(location = 0) in vec2 aPos;
@@ -31,7 +30,7 @@ public static class SpriteShaders
         }
         """;
 
-    // Uzme boju iz slike. Providni pikseli se odbacuju, a ivice se mešaju sa pozadinom (blending).
+    // ivice se mesaju sa pozadinom
     public const string SpriteFragment = """
         #version 330 core
         in vec2 vUV;
@@ -48,8 +47,8 @@ public static class SpriteShaders
         }
         """;
 
-    // Puls: prsten koji raste od sredine do ivice kvadrata i usput bledi.
-    // uPhase ide od 0 do 1 (CPU ga povećava, brže kad je pacijent lošije).
+    // puls - prsten koji raste od sredine do ivice kvadrata i usput bledi
+    // uPhase ide od 0 do 1
     public const string PulseFragment = """
         #version 330 core
         in vec2 vLocal;
@@ -65,9 +64,7 @@ public static class SpriteShaders
         }
         """;
 
-    // Zrak je najjači u pravcu rotacije, a širina mu se podešava stepenom u pow(..., 8.0) (veći broj = uži zrak).
-    // Rotirajuće svetlo sirene: crveni zrak i plavi zrak (jedan naspram drugog) kruže oko sredine,
-    // a u sredini je jezgro koje menja boju. Ugao zraka zavisi od vremena (uTime).
+    // najjaci u pravcu rotacije, pow(..., 8.0) (veći broj = uži zrak)
     public const string SirenFragment = """
         #version 330 core
         in vec2 vLocal;

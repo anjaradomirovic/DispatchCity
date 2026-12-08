@@ -3,9 +3,6 @@ using DispatchCity.Pathfinding;
 
 namespace DispatchCity.Simulation.Dispatch;
 
-// Template Method: svaka strategija ide kroz pozive koji cekaju i svakom daje slobodno vozilo
-// koje do njega stize najbrze (po stvarnim ulicama). Strategije se razlikuju samo po tome
-// KOJIM REDOM gledaju pozive (Order), jer prvi poziv bira vozilo prvi.
 public abstract class OrderedDispatchStrategy : IDispatchStrategy
 {
     private readonly IPathfinder _pathfinder;
@@ -16,8 +13,7 @@ public abstract class OrderedDispatchStrategy : IDispatchStrategy
     }
 
     public abstract string Name { get; }
-
-    // Redosled u kome se pozivi opsluzuju.
+    //redosled
     protected abstract IEnumerable<EmergencyCall> Order(IReadOnlyList<EmergencyCall> waiting);
 
     public IReadOnlyList<AssignAmbulanceCommand> Decide(GameWorld world)

@@ -5,23 +5,18 @@ using OpenTK.Graphics.OpenGL4;
 
 namespace DispatchCity.Rendering;
 
-// Pozadina ispod ulica: trava, šuma i (u pojasu oko grada) voda.
-// CPU samo pošalje jedan pravougaonik i nekoliko brojeva; boju svakog piksela računa GPU iz šuma.
+// Pozadina ispod ulica: trava, šuma i (u pojasu oko grada) voda
 public class GroundLayer : IRenderLayer
 {
-    // Veličina "mrlje" šuma u jedinicama mere (veće = krupnije šume i jezera).
     private const float FeatureSizeInUnits = 5f;
 
-    // Pragovi šuma (0 do 1). Ispod WaterLevel je voda, iznad ForestLevel je šuma.
     private const float WaterLevel = 0.36f;
     private const float ForestLevel = 0.56f;
     private const float Softness = 0.05f;
     private const float ShoreWidth = 0.03f;
 
-    // Koliko se voda povećava ka spoljnoj ivici pojasa.
     private const float EdgeWaterBias = 0.18f;
 
-    // Seed grada pomera šum, pa svaki grad dobija drugačiji teren.
     private const float SeedStep = 37.1f;
 
     private Shader _shader = null!;
@@ -55,7 +50,6 @@ public class GroundLayer : IRenderLayer
         GL.EnableVertexAttribArray(0);
     }
 
-    // Teren se ne menja, pa nema šta da se šalje svaki frame.
     public void Update(GameWorld world)
     {
     }

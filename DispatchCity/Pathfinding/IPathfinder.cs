@@ -6,6 +6,6 @@ public interface IPathfinder
 {
     string Name { get; }
 
-    // Vraća listu ulica od starta do cilja, ili null ako put ne postoji.
+    // null ako ne postoji, lista cvorova od starta do cilja
     IReadOnlyList<Edge>? FindPath(Node start, Node goal);
 }

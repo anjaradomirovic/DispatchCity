@@ -1,8 +1,6 @@
 ﻿namespace DispatchCity.Rendering;
 
-// Shader za uvodni ekran: nebo, oblaci, trava i sina po kojoj idu pacijenti.
-// Sve se racuna u fragment shaderu iz nekoliko brojeva (nema nikakvih slika).
-// Napomena: u GLSL kodu nema slova sa dijakriticima, jer ih drajveri ne podnose.
+
 public static class MenuShaders
 {
     public const string Vertex = """

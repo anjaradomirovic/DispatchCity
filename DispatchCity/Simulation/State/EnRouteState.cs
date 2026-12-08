@@ -2,7 +2,7 @@
 
 namespace DispatchCity.Simulation.States;
 
-// Vozilo vozi ka pozivu najbržim putem (A*). Kad stigne, prelazi na lice mesta.
+// vozi ka cilju
 public class EnRouteState : IAmbulanceState
 {
     private bool _driving;
@@ -19,7 +19,7 @@ public class EnRouteState : IAmbulanceState
 
     public void Update(Ambulance ambulance, float deltaSeconds)
     {
-        // Ako put nije nađen, čekamo i pokušavamo ponovo umesto da se vozilo zaglavi.
+        //cekamo na put
         if (!_driving)
         {
             TryStart(ambulance);

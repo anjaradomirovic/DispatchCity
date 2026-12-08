@@ -2,15 +2,16 @@
 
 namespace DispatchCity.UI;
 
-// Izgled panela: svetla tema sa zaobljenim ivicama. Zaobljenost i razmaci su razmeri
-// veličine slova, pa se skaliraju zajedno sa tekstom.
+// velicine slova
+// boje
+// razmaci
 public static class UiTheme
 {
     private const float WindowRoundingRatio = 0.6f;
     private const float WidgetRoundingRatio = 0.4f;
     private const float PaddingRatio = 0.7f;
 
-    // Kartice poziva (pastelne, tople boje).
+    // boja kartice poziva
     public static System.Numerics.Vector4 Card
     {
         get { return FromHex(0xF3EEE2); }
@@ -20,17 +21,17 @@ public static class UiTheme
     {
         get { return FromHex(0xF8E9D2); }
     }
-
+    // boja kartice kad je izabrana
     public static System.Numerics.Vector4 CardSelected
     {
         get { return FromHex(0xFBD9AE); }
     }
 
-    // Veličina ugrađenog ImGui fonta (u pikselima). Sve ostalo se računa iz nje.
+    // ImGui font
     private const float DefaultFontSize = 13f;
 
-    // scale = koliko je prozor veći od početnog (1 = početna veličina). Poziva se pri pokretanju
-    // i pri svakoj promeni veličine prozora, pa se tekst, razmaci i zaobljenost skaliraju zajedno.
+    // scale - 1 pocetni
+    // undateuje sve 
     public static void Apply(float scale)
     {
         ImGui.StyleColorsLight();
@@ -50,7 +51,6 @@ public static class UiTheme
         style.GrabMinSize = font * 0.8f;
         style.TabRounding = font * WidgetRoundingRatio;
 
-        // Boje panela: kremasta podloga, bordo i zuta (iste kao na uvodnom ekranu).
         var colors = style.Colors;
         colors[(int)ImGuiCol.WindowBg] = FromHex(0xF7F1E3);
         colors[(int)ImGuiCol.Text] = FromHex(0x3A2A2E);

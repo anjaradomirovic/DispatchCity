@@ -2,12 +2,11 @@
 
 namespace DispatchCity.Rendering;
 
-// Shader je mali program koji se izvršava na grafičkoj kartici i kaže kako se crta.
+
 public class Shader
 {
     public int Handle { get; private set; }
 
-    // Lokacija uniforme se traži po imenu samo prvi put, posle se pamti.
     private readonly Dictionary<string, int> _locations = new Dictionary<string, int>();
 
     public Shader(string vertexSource, string fragmentSource)
@@ -36,8 +35,6 @@ public class Shader
         GL.UseProgram(Handle);
     }
 
-    // System.Numerics čuva matricu po redovima, a GLSL je čita po kolonama.
-    // Ta dva "obrta" se poklapaju, pa se matrica šalje bez transponovanja.
     public void SetMatrix(string name, System.Numerics.Matrix4x4 m)
     {
         int location = Location(name);

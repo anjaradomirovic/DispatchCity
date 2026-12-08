@@ -1,9 +1,7 @@
 ﻿namespace DispatchCity.Rendering;
 
-// Shaderi za pozadinu (šum) i za završnu obradu slike (sivo, vinjeta, sjaj).
 public static class EffectShaders
 {
-    // Pozadina: jedan pravougaonik preko celog sveta. Boju svakog piksela računa fragment shader.
     public const string GroundVertex = """
         #version 330 core
         layout(location = 0) in vec2 aPos;
@@ -16,8 +14,6 @@ public static class EffectShaders
         }
         """;
 
-    // Šum vrednosti (value noise) sa više slojeva (fbm). Visoka vrednost = šuma, niska = voda.
-    // Voda se pojavljuje samo u pojasu oko grada (uMargin), da ulice i pozivi ne završe u jezeru.
     public const string GroundFragment = """
         #version 330 core
         in vec2 vWorld;
@@ -91,7 +87,6 @@ public static class EffectShaders
         }
         """;
 
-    // Završna obrada: ceo kadar je već nacrtan u teksturu, ovde se čita piksel po piksel.
     public const string PostVertex = """
         #version 330 core
         layout(location = 0) in vec2 aPos;
@@ -104,43 +99,54 @@ public static class EffectShaders
         """;
 
     public const string PostFragment = """
-        #version 330 core
-        in vec2 vUV;
-        uniform sampler2D uScene;
-        uniform float uAspect;
-        uniform float uGray;
-        uniform float uVignette;
-        uniform vec3 uVignetteColor;
-        uniform float uGlow;
-        uniform vec2 uGlowCenter;
-        uniform float uGlowRadius;
-        uniform vec3 uGlowColor;
-        out vec4 FragColor;
+    #version 330 core
+    in vec2 vUV;
+    uniform sampler2D uScene;
+    uniform float uAspect;
+    uniform float uGray;
+    uniform float uVignette;
+    uniform vec3 uVignetteColor;
+    uniform float uGlow;
+    uniform float uGlowProgress;
+    uniform vec2 uGlowCenter;
+    uniform float uGlowRadius;
+    uniform vec3 uGlowColor;
+    out vec4 FragColor;
 
-        // Vinjeta: od koje udaljenosti od sredine pocinje i koliko jako boji ivice.
-        const float VignetteInner = 0.45;
-        const float VignetteOuter = 1.1;
-        const float VignetteStrength = 0.85;
+    // Vinjeta: od koje udaljenosti od sredine pocinje i koliko jako boji ivice.
+    const float VignetteInner = 0.45;
+    const float VignetteOuter = 1.1;
+    const float VignetteStrength = 0.85;
 
-        void main()
-        {
-            vec3 color = texture(uScene, vUV).rgb;
+    void main()
+    {
+        vec3 color = texture(uScene, vUV).rgb;
 
-            // Sivo: boja se mesa sa svojom osvetljenoscu.
-            float luma = dot(color, vec3(0.299, 0.587, 0.114));
-            color = mix(color, vec3(luma), uGray);
+        // Sivo: boja se mesa sa svojom osvetljenoscu, plus malo tamnije.
+        float luma = dot(color, vec3(0.299, 0.587, 0.114));
+        color = mix(color, vec3(luma), uGray);
+        color *= mix(1.0, 0.82, uGray);
 
-            // Crvena vinjeta: ivice kadra tonu u crveno.
-            float distanceFromCenter = length((vUV - 0.5) * 2.0);
-            float edge = smoothstep(VignetteInner, VignetteOuter, distanceFromCenter);
-            color = mix(color, uVignetteColor, edge * uVignette * VignetteStrength);
+        // Crvena vinjeta: ivice kadra tonu u crveno.
+        float distanceFromCenter = length((vUV - 0.5) * 2.0);
+        float edge = smoothstep(VignetteInner, VignetteOuter, distanceFromCenter);
+        color = mix(color, uVignetteColor, edge * uVignette * VignetteStrength);
 
-            // Sjaj: meka svetla mrlja oko mesta spasenog pacijenta (Gausova kriva).
-            vec2 offset = vec2(vUV.x - uGlowCenter.x, (vUV.y - uGlowCenter.y) / uAspect);
-            float falloff = exp(-dot(offset, offset) / (uGlowRadius * uGlowRadius));
-            color += uGlowColor * falloff * uGlow;
+        // Crveni sjaj kod spasenog pacijenta: jezgro + prsten koji se siri.
+        // Crvena se mesa sa slikom, pa je vidljiva i na svetloj travi.
+        // Sivo je vec primenjeno, pa crvena ostaje u boji.
+        vec2 offset = vec2(vUV.x - uGlowCenter.x, (vUV.y - uGlowCenter.y) / uAspect);
+        float dist = length(offset);
+        float core = exp(-dot(offset, offset) / (uGlowRadius * uGlowRadius));
 
-            FragColor = vec4(color, 1.0);
-        }
-        """;
+        float ringRadius = uGlowRadius * (0.3 + 2.2 * uGlowProgress);
+        float ringWidth = uGlowRadius * 0.18;
+        float ring = exp(-pow((dist - ringRadius) / ringWidth, 2.0));
+
+        float amount = clamp(core * 0.75 + ring * 0.9, 0.0, 1.0) * uGlow;
+        color = mix(color, uGlowColor, amount);
+
+        FragColor = vec4(color, 1.0);
+    }
+    """;
 }

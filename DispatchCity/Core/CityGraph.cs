@@ -25,7 +25,7 @@ public class CityGraph
         return edge;
     }
 
-    // Najveća brzina na nekoj ulici. A* je koristi u heuristici, pa se ne unosi ručno.
+    // najveca brzina u gradu
     public float MaxSpeed()
     {
         float max = 0f;
@@ -39,7 +39,7 @@ public class CityGraph
         return max;
     }
 
-    // Vraća granu from -> to, ili null ako takva ulica ne postoji.
+    // vraca granu od - do, ako postoji
     public Edge? FindEdge(Node from, Node to)
     {
         foreach (Edge edge in from.Outgoing)
@@ -52,21 +52,21 @@ public class CityGraph
         return null;
     }
 
-    // Skida granu iz grafa (za jednosmerne ulice).
+    // skida granu
     public void RemoveEdge(Edge edge)
     {
         edge.From.Outgoing.Remove(edge);
         _edges.Remove(edge);
     }
 
-    // Vraća granu koja je prethodno skinuta sa RemoveEdge.
+    // vraca
     public void RestoreEdge(Edge edge)
     {
         edge.From.Outgoing.Add(edge);
         _edges.Add(edge);
     }
 
-    // Dvosmerna ulica = dve usmerene grane.
+    // dvosmerna ulica = dve usmerene grane
     public void AddTwoWay(Node a, Node b, RoadType type, float speedLimit)
     {
         AddEdge(a, b, type, speedLimit);

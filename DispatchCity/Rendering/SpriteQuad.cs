@@ -8,7 +8,6 @@ public class SpriteQuad : IDisposable
 {
     private readonly QuadMesh _mesh = QuadMesh.Unit();
 
-    // column i row biraju sličicu u atlasu od columns x rows sličica (obična slika je 1 x 1).
     public void Draw(Shader shader, Vector2 position, float size, float aspect, float angle,
         int column, int row, int columns, int rows)
     {
@@ -21,7 +20,6 @@ public class SpriteQuad : IDisposable
         _mesh.Draw();
     }
 
-    // Širina / visina jedne sličice u pikselima. Tako slika bilo kog oblika ne ispadne razvučena.
     public static float AspectOf(Texture2D texture, int columns, int rows)
     {
         float cellWidth = texture.Width / (float)columns;
